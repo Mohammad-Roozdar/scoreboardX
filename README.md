@@ -40,7 +40,7 @@ If you want to build the plugin yourself:
 
 1. Clone this repository:
    ```bash
-   git clone https://github.com/YourRepo/ScoreboardX.git
+   git clone https://github.com/Mohammad-Roozdar/ScoreboardX.git
    ```
 2. Copy the `ScoreboardX` folder into your server's `plugins/` directory.
 3. Use [DevTools](https://github.com/pmmp/DevTools) and run:
