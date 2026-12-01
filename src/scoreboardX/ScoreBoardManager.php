@@ -41,12 +41,10 @@ public function update(Player $player): void {
 
     $session = $player->getNetworkSession();
 
-    // ==== حذف آبجکتیو قبلی ====
     $removeObj = new RemoveObjectivePacket();
     $removeObj->objectiveName = $objectiveName;
     $session->sendDataPacket($removeObj);
 
-    // ==== ساخت آبجکتیو جدید ====
     $packet = new SetDisplayObjectivePacket();
     $packet->displaySlot = "sidebar";
     $packet->objectiveName = $objectiveName;
@@ -55,7 +53,6 @@ public function update(Player $player): void {
     $packet->sortOrder = 0;
     $session->sendDataPacket($packet);
 
-    // ==== اضافه کردن خطوط ====
     $entries = [];
     $count = count($parsedLines);
     foreach ($parsedLines as $index => $line) {
