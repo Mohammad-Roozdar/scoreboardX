@@ -170,7 +170,7 @@ class Main extends PluginBase implements Listener {
             $sender->sendMessage(TF::GOLD . "§l§m----------------------");
             $sender->sendMessage(TF::GOLD . "§lScoreboardX §fv1.0.0");
             $sender->sendMessage(TF::WHITE . "Author: §bYourName");
-            $sender->sendMessage(TF::WHITE . "Download: §ahttps://github.com/YourRepo");
+            $sender->sendMessage(TF::WHITE . "Download: §ahttps://github.com/Mohammad-Roozdar/scoreboardX/blob/main/src/scoreboardX/Main.php");
             $sender->sendMessage(TF::GOLD . "§l§m----------------------");
             return true;
         }
