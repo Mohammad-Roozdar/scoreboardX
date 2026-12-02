@@ -1,0 +1,16 @@
+{
+  "name": "scoreboardx",
+  "version": "2.0.0",
+  "description": "A professional, flicker-free and fully configurable scoreboard plugin for PocketMine-MP 5.",
+  "private": true,
+  "keywords": [
+    "pocketmine",
+    "pmmp",
+    "minecraft",
+    "bedrock",
+    "scoreboard"
+  ],
+  "author": "Mohammad",
+  "license": "MIT",
+  "type": "commonjs"
+}

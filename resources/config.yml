@@ -1,0 +1,248 @@
+# ============================================================
+#                    ScoreboardX v2.0.0
+# ============================================================
+# Everything here is reloadable with /scoreboard reload.
+# Use & or § colour codes, hex colours are not supported by Bedrock
+# scoreboards on every client version, so stick to §/& codes.
+
+config-version: 2
+
+# ------------------------------------------------------------
+# General
+# ------------------------------------------------------------
+
+# Show the scoreboard for new players until they use /scoreboard off.
+enabled-by-default: true
+
+# How often the internal scheduler runs, in ticks (20 ticks = 1 second).
+# 5 = four checks per second. Lower is smoother but uses more CPU.
+tick-resolution: 5
+
+# Default line refresh interval in ticks for boards without their own value.
+update-interval: 20
+
+# Bedrock displays at most 15 sidebar lines.
+max-lines: 15
+
+# Visible characters per line. Kept short to stay compatible with all clients.
+max-line-length: 60
+
+# Print extra information to the console. Can also be toggled in-game.
+debug: false
+
+# Check GitHub for a newer release (runs asynchronously).
+check-updates: true
+
+# Use PlaceholderAPI placeholders (%...%) when the plugin is installed.
+use-placeholder-api: true
+
+# Values available through {server_name} and {motd}.
+server-name: "My Server"
+motd: "§7Welcome to the server!"
+
+# Value of the {line} placeholder.
+line-separator: "§7§m----------------"
+
+date-format: "Y/m/d"
+time-format: "H:i:s"
+
+# Length of {health_bar}, {food_bar} and {xp_bar}.
+bar-length: 10
+
+# How many names {players} shows before adding "+N more".
+players-list-limit: 15
+
+# Colour thresholds (milliseconds).
+ping-good: 60
+ping-medium: 150
+
+# TPS thresholds.
+tps-good: 18.0
+tps-medium: 14.0
+
+# Fallback board when no other board matches.
+default-scoreboard: "default"
+
+# Colours used by built-in placeholders.
+colors:
+  good: "§a"
+  medium: "§e"
+  bad: "§c"
+  neutral: "§7"
+  bar-filled: "§a|"
+  bar-empty: "§7|"
+
+# ------------------------------------------------------------
+# Messages
+# ------------------------------------------------------------
+# {prefix} is available in every message. & colour codes work too.
+messages:
+  prefix: "§8[§6ScoreboardX§8] §r"
+  no-permission: "§cYou don't have permission to do that."
+  player-only: "§cOnly players can use this subcommand."
+  player-not-found: "§cPlayer '{player}' is not online."
+  enabled: "§aScoreboard enabled."
+  disabled: "§cScoreboard disabled."
+  enabled-other: "§aScoreboard enabled for §e{player}§a."
+  disabled-other: "§cScoreboard disabled for §e{player}§c."
+  reloaded: "§aConfiguration reloaded in §e{time}ms§a."
+  reload-failed: "§cReload failed: {error}"
+  board-not-found: "§cUnknown board '{board}'. Use /scoreboard list."
+  board-set: "§aBoard for §e{player}§a set to §b{board}§a."
+  board-reset: "§aPreferences for §e{player}§a reset to auto."
+  saved: "§aPlayer preferences saved."
+  debug-enabled: "§eDebug mode enabled."
+  debug-disabled: "§eDebug mode disabled."
+  update-available: "§eA new ScoreboardX version is available: §a{latest} §7(current: {current}§7)."
+  list-header: "§6§lScoreboardX §7- §f{count} board(s)"
+  list-item: "§e{id} §7- priority §b{priority}§7, permission §b{permission}§7, lines §b{lines}"
+  info: "§7Board: §b{board} §7| Enabled: §b{enabled} §7| Lines: §b{lines} §7| Slot: §b{slot}"
+
+# ============================================================
+# Scoreboards
+# ============================================================
+# A player always gets the highest-priority board whose conditions match.
+# Available conditions:
+#   permission  -> required permission node ("" = everyone)
+#   worlds      -> list of world folder/display names ([] = all worlds)
+#   priority    -> higher wins when several boards match
+#   conditions:
+#     min-online / max-online -> player count window (-1 = no maximum)
+#     gamemodes -> survival, creative, adventure, spectator ([] = all)
+#   display-slot -> sidebar, list or belowname
+#   sort-order   -> 0 keeps the configured order, 1 reverses it
+#   hidden-if-empty -> hide the sidebar when a board has no lines
+#
+# Placeholders: {player} {name} {display_name} {uuid} {xuid} {ip} {locale}
+# {device} {device_id} {device_model} {online} {max} {online_percent}
+# {players} {server_name} {motd} {ping} {ping_raw} {ping_symbol} {ping_bar}
+# {world} {world_folder} {world_players} {world_entities} {world_time}
+# {x} {y} {z} {floor_x} {floor_y} {floor_z} {chunk_x} {chunk_z} {yaw}
+# {pitch} {direction} {tps} {tps_raw} {tps_avg} {tick_usage}
+# {tick_usage_avg} {load} {memory} {memory_peak} {memory_max}
+# {memory_percent} {uptime} {time} {date} {datetime} {timestamp}
+# {health} {max_health} {health_bar} {food} {max_food} {food_bar}
+# {xp_level} {level} {xp_progress} {xp_bar} {gamemode} {is_op}
+# {flying} {sneaking} {sprinting} {on_fire} {alive} {line} {neutral}
+# Any %placeholder% from PlaceholderAPI is also supported when installed.
+
+scoreboards:
+
+  default:
+    priority: 0
+    permission: ""
+    worlds: []
+    display-slot: sidebar
+    sort-order: 0
+    update-interval: 20
+    hidden-if-empty: true
+    title:
+      animated: true
+      animation-speed: 15
+      frames:
+        - "§6§lScoreboardX"
+        - "§e§lScoreboardX"
+        - "§a§lScoreboardX"
+        - "§b§lScoreboardX"
+        - "§3§lScoreboardX"
+        - "§9§lScoreboardX"
+    lines:
+      - "{line}"
+      - "§fPlayer: §b{player}"
+      - "§fDevice: §b{device}"
+      - "§fPing: {ping}§fms {ping_symbol}"
+      - "{line}"
+      - "§fOnline: §a{online}§7/§a{max} §7({online_percent})"
+      - "§fWorld: §e{world} §7({world_players})"
+      - "§fCoords: §6{x}§7, §6{y}§7, §6{z}"
+      - "§fHealth: {health_bar} §c{health}"
+      - "§fFood: {food_bar} §e{food}"
+      - "{line}"
+      - "§fTPS: §a{tps} §7| §fLoad: §e{load}"
+      - "§fMemory: §b{memory} §7({memory_percent})"
+      - "§fTime: §e{time} §7| §fDate: §e{date}"
+      - "{line}"
+
+  # Grant scoreboardx.board.staff to use this automatically.
+  staff:
+    priority: 100
+    permission: "scoreboardx.board.staff"
+    worlds: []
+    display-slot: sidebar
+    sort-order: 0
+    update-interval: 10
+    hidden-if-empty: true
+    title:
+      animated: true
+      animation-speed: 10
+      frames:
+        - "§c§lSTAFF"
+        - "§4§lSTAFF"
+        - "§f§lSTAFF"
+        - "§4§lSTAFF"
+    lines:
+      - "{line}"
+      - "§fStaff: §c{player}"
+      - "§fGamemode: §e{gamemode}"
+      - "§fWorld: §b{world}"
+      - "§fPlayers: §a{players}"
+      - "{line}"
+      - "§fTPS: §a{tps} §7| §fLoad: §e{load}"
+      - "§fMemory: §b{memory}"
+      - "§fUptime: §e{uptime}"
+      - "§fDevice: §b{device}"
+      - "{line}"
+
+  # Small board, selectable with /scoreboard set <player> minimal.
+  minimal:
+    priority: -10
+    permission: ""
+    worlds: []
+    display-slot: sidebar
+    sort-order: 0
+    update-interval: 20
+    hidden-if-empty: true
+    title:
+      animated: false
+      frames:
+        - "§a§lINFO"
+    lines:
+      - "§f{player}"
+      - "§a{online}§7/§a{max}"
+      - "{line}"
+      - "§e{time}"
+
+  # Example of a world-specific board. Disabled until the permission is granted.
+  example-world:
+    priority: 50
+    permission: "scoreboardx.board.example"
+    worlds:
+      - "world_nether"
+      - "nether"
+    display-slot: sidebar
+    sort-order: 0
+    update-interval: 20
+    hidden-if-empty: true
+    conditions:
+      min-online: 1
+      max-online: -1
+      gamemodes: []
+    title:
+      animated: true
+      animation-speed: 20
+      frames:
+        - "§c§lNETHER"
+        - "§6§lNETHER"
+        - "§e§lNETHER"
+    lines:
+      - "{line}"
+      - "§fPlayer: §b{player}"
+      - "§fWorld: §c{world}"
+      - "§fCoords: §6{x}§7, §6{y}§7, §6{z}"
+      - "§fDirection: §e{direction}"
+      - "{line}"
+      - "§fHealth: {health_bar} §c{health}"
+      - "§fFood: {food_bar} §e{food}"
+      - "{line}"
+      - "§fPlayers here: §a{world_players}"
+      - "{line}"

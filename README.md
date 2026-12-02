@@ -1,117 +1,65 @@
 # ScoreboardX
 
-[![PocketMine-MP](https://img.shields.io/badge/PocketMine--MP-5.0.0+-blue.svg)](https://github.com/pmmp/PocketMine-MP)
-[![Minecraft](https://img.shields.io/badge/Minecraft-Bedrock%201.21.130-green.svg)](https://www.minecraft.net/)
-[![Version](https://img.shields.io/badge/version-1.0.0-orange.svg)]()
+[![PocketMine-MP](https://img.shields.io/badge/PocketMine--MP-5.0.0%2B-blue.svg)](https://github.com/pmmp/PocketMine-MP)
+[![Minecraft](https://img.shields.io/badge/Minecraft-Bedrock%201.21%2B-green.svg)](https://www.minecraft.net/)
+[![Version](https://img.shields.io/badge/version-2.0.0-orange.svg)]()
+[![PHP](https://img.shields.io/badge/PHP-8.1%2B-purple.svg)]()
 [![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)]()
 
-> A modern, lightweight, and fully configurable scoreboard plugin for PocketMine-MP 5.
+> A modern, flicker-free, multi-board and fully configurable scoreboard plugin for PocketMine-MP 5.
 
-ScoreboardX is a professional scoreboard plugin designed for **PocketMine-MP 5.39.3** and **Minecraft Bedrock Edition 1.21.130**. It features a clean codebase, dynamic placeholders, title animation, and zero flickering — everything you need in a sidebar scoreboard.
+ScoreboardX v2 is a complete rewrite of the original plugin. It adds multiple scoreboards with priorities and conditions, per-player preferences, PlaceholderAPI support, an events API, config migration, debug mode, and much more — while keeping the lightweight footprint of v1.
 
 ---
 
-## ✨ Features
+## ✨ What's new in v2.0.0
 
-- 🎨 **Fully Configurable** — Edit every line, color, and title directly from `config.yml`
-- 🚫 **Zero Flickering** — Smart packet handling prevents visual flicker
-- 🔄 **Live Placeholders** — Supports `{player}`, `{online}`, `{max}`, `{ping}`, `{world}`, `{x}`, `{y}`, `{z}`, `{tps}`, `{time}`, `{date}`, `{line}`
-- 🎬 **Animated Title** — Cycle through multiple frames for a dynamic sidebar title
-- 🧹 **Clean Removal** — Removes objective packets on quit to prevent ghosts
-- 🛡️ **Crash-Proof** — Safety checks everywhere to prevent server crashes
-- 🌍 **Lightweight** — No dependencies required
-- ⚡ **Optimized** — Minimal overhead, high performance
+- 🗂️ **Multiple scoreboards** with priority-based automatic selection
+- 🌍 **World, gamemode and player-count conditions**
+- 🔐 **Permission-based boards** (for example a staff scoreboard)
+- 💾 **Persistent player preferences** in `players.yml`
+- 🧩 **PlaceholderAPI support** (`%placeholder%`) as a soft dependency
+- 🎬 **Per-board animated titles** with independent animation speed
+- ⚡ **Incremental packet updates** — only changed lines are resent
+- 🚫 **No flicker** — the objective is no longer removed on every update
+- 🧱 **Duplicate-line safe** — identical lines no longer collapse
+- 🌈 **60+ built-in placeholders**, progress bars and formatted server stats
+- 🛠️ **Expanded command system** (`list`, `info`, `set`, `reset`, `save`, `debug`, ...)
+- 🔁 **Config migration** from v1 — your old lines are preserved
+- 🧪 **Runtime debug mode** without editing the config
+- 📡 **Async update checker** for GitHub releases
+- 🧠 **Crash-safe** — invalid lines, empty boards and missing worlds are handled
+- 🎨 **Configurable colours, messages and date/time formats**
+- 🔌 **Developer API** with three events
 
 ---
 
 ## 📦 Installation
 
-1. Download the latest `ScoreboardX.phar` from the [Releases](https://github.com/Mohammad-Roozdar/scoreboardX/releases) page.
-2. Place the `.phar` file inside the `plugins/` folder of your PocketMine-MP server.
-3. Restart the server.
-4. Edit `plugins/ScoreboardX/config.yml` to customize your scoreboard.
-5. Reload with `/scoreboard reload` or restart the server.
+1. Download `ScoreboardX.phar` from the [Releases](https://github.com/Mohammad-Roozdar/scoreboardX/releases) page.
+2. Put the file inside your server's `plugins/` folder.
+3. Start PocketMine-MP.
+4. Edit `plugins/ScoreboardX/config.yml`.
+5. Run `/scoreboard reload` or restart the server.
+
+> **Upgrading from v1?** Just replace the `.phar`. Your old `config.yml` is migrated automatically and your root-level `lines`/`title` are moved into a `default` board. A backup of your config is still recommended.
 
 ---
 
-## 🛠️ Building from Source
+## 🛠️ Building from source
 
-If you want to build the plugin yourself:
-
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/Mohammad-Roozdar/ScoreboardX.git
-   ```
-2. Copy the `ScoreboardX` folder into your server's `plugins/` directory.
-3. Use [DevTools](https://github.com/pmmp/DevTools) and run:
+1. Clone the repository.
+2. Install [DevTools](https://github.com/pmmp/DevTools) or use any PHAR packager.
+3. Package `plugin.yml`, `src/` and `resources/` into `ScoreboardX.phar`.
+   With DevTools, place the source folder in the server root (or another location DevTools can read) and run:
    ```
    /makeplugin ScoreboardX
    ```
-4. The `.phar` file will be generated inside the `plugins/` folder.
+4. Put the generated `ScoreboardX.phar` inside your server's `plugins/` folder.
 
----
+PocketMine-MP loads compiled `.phar` files, not raw source folders, so do not put an unpacked plugin folder in `plugins/`.
 
-## ⚙️ Configuration
-
-Example `config.yml`:
-
-```yaml
-# ==========================================
-#         ScoreboardX Configuration
-# ==========================================
-
-# Update interval in ticks (20 ticks = 1 second)
-# Recommended: 20 (1s), 40 (2s), 10 (0.5s)
-update-interval: 1
-
-# Enable or disable the scoreboard by default on join
-enabled-by-default: true
-
-# Title animation settings
-title:
-  # If true, the title will cycle through the frames below
-  animated: true
-  # Animation update interval in ticks (20 = 1 second)
-  animation-speed: 20
-  # Frames of the title animation
-  frames:
-    - "§6§lScoreboardX"
-    - "§e§lScoreboardX"
-    - "§a§lScoreboardX"
-    - "§b§lScoreboardX"
-    - "§3§lScoreboardX"
-    - "§9§lScoreboardX"
-
-# Placeholders:
-#   {player}   -> Player name
-#   {online}   -> Online player count
-#   {max}      -> Max player count
-#   {ping}     -> Player ping (colored)
-#   {world}    -> Current world name
-#   {x} {y} {z} -> Player coordinates
-#   {line}     -> A separator line
-#   {tps}      -> Server TPS
-#   {time}     -> Current real time (HH:MM:SS)
-#   {date}     -> Current real date (Y/m/d)
-
-# Scoreboard lines
-lines:
-  - "§7§m----------------"
-  - "§fPlayer: §b{player}"
-  - "§fOnline: §a{online}§7/§a{max}"
-  - "§fPing: {ping}ms"
-  - "§fWorld: §e{world}"
-  - "§7§m----------------"
-  - "§fCoordinates:"
-  - "§fX: §6{x}"
-  - "§fY: §6{y}"
-  - "§fZ: §6{z}"
-  - "§7§m----------------"
-  - "§fTPS: §a{tps}"
-  - "§fTime: §e{time}"
-  - "§7§m----------------"
-  - "§7ScoreboardX §fv2.0.0"
-```
+The source uses the `ScoreboardX\` namespace with the correct directory casing, so it works on Linux servers too.
 
 ---
 
@@ -119,10 +67,18 @@ lines:
 
 | Command | Description | Permission |
 | :--- | :--- | :--- |
-| `/scoreboard on [player]` | Enable the scoreboard | `scoreboardx.command` |
-| `/scoreboard off [player]` | Disable the scoreboard | `scoreboardx.command` |
-| `/scoreboard reload` | Reload the config | `scoreboardx.command` |
-| `/scoreboard version` | Show plugin info | `scoreboardx.command` |
+| `/scoreboard help` | Show the command list | `scoreboardx.command` |
+| `/scoreboard on [player]` | Enable the scoreboard | `scoreboardx.command` + `scoreboardx.others` for other players |
+| `/scoreboard off [player]` | Disable the scoreboard | `scoreboardx.command` + `scoreboardx.others` for other players |
+| `/scoreboard toggle [player]` | Toggle the scoreboard | `scoreboardx.command` + `scoreboardx.others` for other players |
+| `/scoreboard info [player]` | Show the current board, slot and line count | `scoreboardx.command` |
+| `/scoreboard version` | Show plugin information | `scoreboardx.command` |
+| `/scoreboard reload` | Reload `config.yml` without restarting | `scoreboardx.admin` |
+| `/scoreboard list` | List every configured board | `scoreboardx.admin` |
+| `/scoreboard set <player> <board\|auto>` | Force a specific board for a player | `scoreboardx.admin` |
+| `/scoreboard reset [player]` | Reset a player's preferences | `scoreboardx.admin` |
+| `/scoreboard save` | Save `players.yml` immediately | `scoreboardx.admin` |
+| `/scoreboard debug` | Toggle debug logging at runtime | `scoreboardx.admin` |
 
 **Aliases:** `/sb`, `/score`
 
@@ -132,13 +88,255 @@ lines:
 
 | Permission | Default | Description |
 | :--- | :--- | :--- |
-| `scoreboardx.command` | `true` | Allows using the `/scoreboard` command |
+| `scoreboardx.command` | `true` | Use the basic `/scoreboard` subcommands |
+| `scoreboardx.others` | `op` | Change the scoreboard for other players |
+| `scoreboardx.admin` | `op` | Reload, list, force boards and toggle debug |
+| `scoreboardx.board.staff` | `false` | Automatically show the staff board |
+| `scoreboardx.board.example` | `false` | Show the example world-specific board |
+
+Board permissions are just normal permission nodes. Add your own in the `permission:` field of any board.
 
 ---
 
-## 📸 Preview
+## ⚙️ Configuration overview
 
-*(Add a screenshot here)*
+The full, commented example is in [`resources/config.yml`](resources/config.yml). A minimal configuration looks like this:
+
+```yaml
+config-version: 2
+enabled-by-default: true
+tick-resolution: 5
+update-interval: 20
+debug: false
+default-scoreboard: "default"
+
+scoreboards:
+  default:
+    priority: 0
+    permission: ""
+    worlds: []
+    display-slot: sidebar
+    sort-order: 0
+    update-interval: 20
+    title:
+      animated: true
+      animation-speed: 15
+      frames:
+        - "§6§lScoreboardX"
+        - "§e§lScoreboardX"
+    lines:
+      - "{line}"
+      - "§fPlayer: §b{player}"
+      - "§fOnline: §a{online}§7/§a{max}"
+      - "§fPing: {ping}§fms"
+      - "§fWorld: §e{world}"
+      - "§fCoords: §6{x}§7, §6{y}§7, §6{z}"
+      - "{line}"
+```
+
+### How board selection works
+
+1. If a player has a **manually selected board** (`/scoreboard set <player> <board>`), it is used as long as the player has its permission.
+2. Otherwise the **highest-priority board** whose conditions match is used.
+3. If nothing matches, the configured `default-scoreboard` is used.
+
+A board can use these conditions:
+
+| Key | Meaning |
+| :--- | :--- |
+| `priority` | Higher wins when multiple boards match |
+| `permission` | Required permission node (`""` = everyone) |
+| `worlds` | List of world folder/display names (`[]` = all worlds) |
+| `conditions.min-online` | Minimum online player count |
+| `conditions.max-online` | Maximum online player count (`-1` = unlimited) |
+| `conditions.gamemodes` | `survival`, `creative`, `adventure`, `spectator` (`[]` = all) |
+| `display-slot` | `sidebar`, `list` or `belowname` |
+| `sort-order` | `0` keeps the configured line order (ascending), `1` reverses it (descending) |
+| `hidden-if-empty` | Hide the objective when the board has no lines |
+| `update-interval` | Per-board refresh interval in ticks |
+
+Manually selected boards bypass world/gamemode/player-count conditions, but the permission is still required.
+
+---
+
+## 🧩 Placeholders
+
+### Player
+
+| Placeholder | Value |
+| :--- | :--- |
+| `{player}`, `{name}` | Player name |
+| `{display_name}` | Display name |
+| `{uuid}` / `{xuid}` | UUID / Xbox XUID |
+| `{ip}` | Player IP |
+| `{locale}` | Client language |
+| `{device}`, `{device_id}`, `{device_model}` | Device information |
+| `{gamemode}` | Current gamemode |
+| `{is_op}` | `yes` / `no` |
+| `{flying}`, `{sneaking}`, `{sprinting}`, `{on_fire}`, `{alive}` | Player state |
+| `{health}`, `{max_health}`, `{health_bar}` | Health |
+| `{food}`, `{max_food}`, `{food_bar}` | Hunger |
+| `{xp_level}`, `{level}`, `{xp_progress}`, `{xp_bar}` | Experience |
+
+### Server
+
+| Placeholder | Value |
+| :--- | :--- |
+| `{online}`, `{max}`, `{online_percent}` | Player counts |
+| `{players}` | Online player list (limited by `players-list-limit`) |
+| `{server_name}`, `{motd}` | Values from config |
+| `{ping}`, `{ping_raw}`, `{ping_symbol}`, `{ping_bar}` | Ping with colour |
+| `{tps}`, `{tps_raw}`, `{tps_avg}` | Server TPS |
+| `{tick_usage}`, `{tick_usage_avg}`, `{load}` | Tick usage |
+| `{memory}`, `{memory_peak}`, `{memory_max}`, `{memory_percent}` | Memory |
+| `{uptime}` | Server uptime |
+| `{time}`, `{date}`, `{datetime}`, `{timestamp}` | Date and time |
+
+### World and position
+
+| Placeholder | Value |
+| :--- | :--- |
+| `{world}`, `{world_folder}` | World name / folder |
+| `{world_players}`, `{world_entities}`, `{world_time}` | World stats |
+| `{x}`, `{y}`, `{z}` | Rounded coordinates |
+| `{floor_x}`, `{floor_y}`, `{floor_z}` | Floored coordinates |
+| `{chunk_x}`, `{chunk_z}` | Chunk coordinates |
+| `{yaw}`, `{pitch}`, `{direction}` | Rotation and compass direction |
+| `{line}` | Configurable separator line |
+| `{neutral}` | Neutral colour from config |
+
+### PlaceholderAPI
+
+If a compatible PlaceholderAPI plugin is installed (CortexPE, NetherByte or Nozell), any `%placeholder%` is translated automatically. Disable the integration with:
+
+```yaml
+use-placeholder-api: false
+```
+
+---
+
+## 🎨 Colours and messages
+
+Use `§` or `&` colour codes. Ping, TPS and progress bars use the configurable colour palette:
+
+```yaml
+colors:
+  good: "§a"
+  medium: "§e"
+  bad: "§c"
+  neutral: "§7"
+  bar-filled: "§a|"
+  bar-empty: "§7|"
+```
+
+Every user-facing message can be changed under `messages:` and supports `{prefix}`. Messages can be translated into any language.
+
+---
+
+## 💾 Player preferences
+
+Toggles and forced boards are saved in `plugins/ScoreboardX/players.yml`:
+
+```yaml
+players:
+  mohammad:
+    enabled: true
+    board: staff
+```
+
+The file is saved on every change, on `/scoreboard save`, and when the server stops.
+
+---
+
+## 🔌 Developer API
+
+Listen to the plugin events:
+
+```php
+use pocketmine\event\Listener;
+use ScoreboardX\event\ScoreboardShowEvent;
+use ScoreboardX\event\ScoreboardHideEvent;
+use ScoreboardX\event\ScoreboardUpdateEvent;
+
+final class MyListener implements Listener {
+
+    public function onShow(ScoreboardShowEvent $event): void {
+        // Cancel to prevent this board from appearing.
+        if ($event->getPlayer()->getName() === "Steve") {
+            $event->cancel();
+        }
+    }
+
+    public function onUpdate(ScoreboardUpdateEvent $event): void {
+        $lines = $event->getLines();
+        $lines[] = "§fCoins: §6" . my_coins($event->getPlayer());
+        $event->setLines($lines);
+        $event->setTitle("§b§lMy Server");
+    }
+
+    public function onHide(ScoreboardHideEvent $event): void {
+        // Optional cleanup.
+    }
+}
+```
+
+Available events:
+
+| Event | Cancellable | Notes |
+| :--- | :--- | :--- |
+| `ScoreboardX\event\ScoreboardShowEvent` | ✅ | Fired before a board is shown |
+| `ScoreboardX\event\ScoreboardHideEvent` | ❌ | Fired before the objective is removed |
+| `ScoreboardX\event\ScoreboardUpdateEvent` | ❌ | Modify parsed lines or the title before sending |
+
+Events are only dispatched on the main server thread, so normal PocketMine APIs are safe to use.
+
+---
+
+## 🐛 Debugging
+
+Enable debug mode in `config.yml` or at runtime:
+
+```
+/scoreboard debug
+```
+
+Debug output includes:
+
+- which board was selected for each player
+- when a board is shown or hidden
+- title changes
+- how many lines were sent
+- PlaceholderAPI errors
+
+Check a player's current state with:
+
+```
+/scoreboard info <player>
+```
+
+### Common issues
+
+| Problem | Fix |
+| :--- | :--- |
+| Sidebar does not appear | Wait 1–2 seconds after join; run `/scoreboard info <player>` and check the permission of the selected board |
+| Board switches unexpectedly | Another board with a higher priority matches. Check `/scoreboard list` |
+| Old config lines are ignored | The v1 config was migrated into the `default` board; edit `scoreboards.default.lines` |
+| PlaceholderAPI placeholders stay raw | Make sure PlaceholderAPI is installed and enabled; run `/scoreboard reload` |
+| Colours do not work | Use `§` or `&` codes inside quoted YAML strings |
+| A board is empty | Check `hidden-if-empty` and whether the `lines` list is empty |
+| Config edits break the server | Run `/scoreboard reload` and read the console error; restore the previous config |
+
+---
+
+## 🔄 Update checker
+
+ScoreboardX can check GitHub for a newer release asynchronously. It never blocks the server thread. Disable it with:
+
+```yaml
+check-updates: false
+```
+
+Administrators receive a chat notification after joining when an update is available.
 
 ---
 
@@ -147,14 +345,9 @@ lines:
 | Software | Version |
 | :--- | :--- |
 | PocketMine-MP | 5.0.0+ |
-| Minecraft Bedrock | 1.21.130 |
-| PHP | 8.0+ |
-
----
-
-## 🐛 Bug Reports & Suggestions
-
-Found a bug or have an idea? Please open an [issue](https://github.com/Mohammad-Roozdar/ScoreboardX/issues).
+| Minecraft Bedrock | 1.21+ |
+| PHP | 8.1+ |
+| PlaceholderAPI | Optional |
 
 ---
 

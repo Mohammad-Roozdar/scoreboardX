@@ -1,19 +1,34 @@
 name: ScoreboardX
-main: ScoreBoardX\Main
-version: 1.0.0
+main: ScoreboardX\Main
+version: 2.0.0
 api: 5.0.0
 author: Mohammad
-description: A professional and fully configurable scoreboard plugin for PMMP 5
+description: A professional, flicker-free and fully configurable scoreboard plugin for PMMP 5
 website: https://github.com/Mohammad-Roozdar/scoreboardX
+softdepend:
+  - PlaceholderAPI
+  - PlaceholderAPI_NB
 
 commands:
   scoreboard:
     description: Manage ScoreboardX
-    usage: "/scoreboard <on|off|reload|version> [player]"
+    usage: "/scoreboard help"
     aliases: [sb, score]
     permission: scoreboardx.command
 
 permissions:
   scoreboardx.command:
-    description: Allows usage of the ScoreboardX command
+    description: Allows usage of the basic ScoreboardX commands
     default: true
+  scoreboardx.others:
+    description: Allows enabling or disabling the scoreboard for other players
+    default: op
+  scoreboardx.admin:
+    description: Allows reloading, listing, forcing and debugging scoreboards
+    default: op
+  scoreboardx.board.staff:
+    description: Shows the example staff scoreboard automatically
+    default: false
+  scoreboardx.board.example:
+    description: Shows the example world-specific scoreboard
+    default: false
