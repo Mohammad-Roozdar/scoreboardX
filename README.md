@@ -31,7 +31,7 @@ ScoreboardX v2 is a complete rewrite of the original plugin. It adds multiple sc
 - 🧠 **Crash-safe** — invalid lines, empty boards and missing worlds are handled
 - 🎨 **Configurable colours, messages and date/time formats**
 - 🔌 **Developer API** with three events
-
+- (It still has bugs.)
 ---
 
 ## 📦 Installation
