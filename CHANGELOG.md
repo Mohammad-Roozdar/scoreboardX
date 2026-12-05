@@ -22,6 +22,7 @@ All notable changes to ScoreboardX are documented here.
 - Automatic config migration from v1 to v2, preserving legacy lines and titles.
 - Delayed refreshes after join, respawn and death.
 - Automatic hiding when a board has no lines.
+- Optional bundled resource pack that hides the red score numbers on the sidebar.
 
 ### Fixed
 
@@ -38,6 +39,14 @@ All notable changes to ScoreboardX are documented here.
 - Fixed player toggles being lost on restart.
 - Fixed reload failures crashing the command without a readable message.
 - Fixed line length/line count not being enforced.
+- Fixed live lines staying frozen: changed entries are now removed before they are re-added, as Bedrock requires.
+- Fixed animated titles not refreshing: the objective is recreated when the displayed title changes.
+- Fixed a single bad player or placeholder cancelling the repeating scoreboard task.
+- Fixed the update checker rejecting tags such as `ScoreboardX_V2`; release names are parsed too, and `/scoreboard version` now shows the latest version.
+- Fixed config confusion by logging the real config path, warning about a stale copy in the other PMMP data directory, and logging the number of loaded boards.
+- Fixed `/scoreboard reload` not re-showing boards immediately or re-running the update check.
+- Fixed the default `max-line-length` (60) causing client-side `...` truncation; it is now 32 and old default configs are migrated.
+- Fixed changed lines being truncated four characters shorter than configured.
 
 ### Changed
 
@@ -47,6 +56,8 @@ All notable changes to ScoreboardX are documented here.
 - The internal update task uses a configurable tick resolution.
 - The default config was rewritten and fully commented.
 - Documentation was rewritten for v2.
+- The default line length is now 32 characters because Bedrock truncates longer sidebar lines.
+- The bundled no-score resource pack is optional and controlled by `hide-score-numbers`.
 
 ### Removed
 
