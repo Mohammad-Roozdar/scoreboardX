@@ -52,6 +52,10 @@ final class ScoreboardCommand {
                     $this->plugin->reloadPluginConfig();
                     $elapsed = round((microtime(true) - $start) * 1000, 1);
                     $sender->sendMessage($this->plugin->getMessage("reloaded", ["{time}" => (string) $elapsed]));
+                    $sender->sendMessage(
+                        "§7Config: §f" . $this->plugin->getConfigPath()
+                        . " §7(" . count($this->plugin->getRegistry()->getAll()) . " board(s))"
+                    );
                 } catch (\Throwable $e) {
                     $this->plugin->getLogger()->error("Reload failed: " . $e->getMessage());
                     $sender->sendMessage($this->plugin->getMessage("reload-failed", ["{error}" => $e->getMessage()]));
@@ -189,10 +193,22 @@ final class ScoreboardCommand {
     }
 
     private function sendVersion(CommandSender $sender): void {
+        $latest = $this->plugin->getLatestVersion();
+
+        if ($latest === null) {
+            $latestText = "§7not checked yet";
+        } elseif (version_compare($latest, Main::VERSION, ">")) {
+            $latestText = "§e" . $latest . " §c(update available)";
+        } else {
+            $latestText = "§a" . $latest . " §7(up to date)";
+        }
+
         $sender->sendMessage("§6§l§m--------------------------------");
         $sender->sendMessage("§6§lScoreboardX §fv" . Main::VERSION);
-        $sender->sendMessage("§7Author: §bMohammad");
+        $sender->sendMessage("§7Latest: " . $latestText);
+        $sender->sendMessage("§7Config: §f" . $this->plugin->getConfigPath());
         $sender->sendMessage("§7Boards: §b" . count($this->plugin->getRegistry()->getAll()));
+        $sender->sendMessage("§7No-score pack: §b" . ($this->plugin->isNoScorePackActive() ? "enabled" : "disabled"));
         $sender->sendMessage("§7PlaceholderAPI: §b" . ($this->plugin->isPlaceholderAPIEnabled() ? "enabled" : "disabled"));
         $sender->sendMessage("§7Debug: §b" . ($this->plugin->isDebug() ? "on" : "off"));
         $sender->sendMessage("§6§l§m--------------------------------");
