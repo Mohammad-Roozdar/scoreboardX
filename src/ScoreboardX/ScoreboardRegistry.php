@@ -24,7 +24,7 @@ final class ScoreboardRegistry {
         $defaults = [
             "update-interval" => max(1, (int) $config->get("update-interval", 20)),
             "max-lines" => max(1, min(15, (int) $config->get("max-lines", 15))),
-            "max-line-length" => max(8, min(128, (int) $config->get("max-line-length", 60))),
+            "max-line-length" => max(8, min(128, (int) $config->get("max-line-length", 32))),
         ];
 
         $this->boards = [];
@@ -57,7 +57,22 @@ final class ScoreboardRegistry {
 
         $this->defaultId = strtolower((string) $config->get("default-scoreboard", "default"));
         if (!isset($this->boards[$this->defaultId])) {
+            $this->plugin->getLogger()->warning(
+                "default-scoreboard '" . $this->defaultId . "' does not exist in "
+                . $this->plugin->getConfigPath() . "; using the first configured board instead."
+            );
             $this->defaultId = array_key_first($this->boards) ?? "default";
+        }
+
+        if ($this->boards === []) {
+            $this->plugin->getLogger()->warning(
+                "No scoreboards were loaded from " . $this->plugin->getConfigPath()
+                . ". Check the 'scoreboards' section (indentation and board IDs)."
+            );
+        } else {
+            $this->plugin->getLogger()->info(
+                "Loaded " . count($this->boards) . " board(s) from " . $this->plugin->getConfigPath() . "."
+            );
         }
 
         uasort($this->boards, static function (Scoreboard $a, Scoreboard $b): int {
