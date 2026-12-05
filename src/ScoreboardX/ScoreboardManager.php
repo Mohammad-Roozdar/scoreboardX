@@ -72,7 +72,10 @@ final class ScoreboardManager {
         if ($rawTitle !== $state["titleRaw"]) {
             $title = $board->normalizeTitle($this->parser->parse($rawTitle, $player, $board));
             if ($title !== $state["title"]) {
-                $this->sendObjective($player, $board, $title);
+                // Bedrock ignores display-name changes on an existing objective.
+                // The objective has to be removed and recreated, then every line
+                // has to be sent again.
+                $this->refreshObjective($player, $board, $title, $state["lines"]);
                 $this->plugin->debug("Title updated for " . $player->getName() . " on board '" . $board->getId() . "'");
             }
             $state["title"] = $title;
@@ -99,10 +102,12 @@ final class ScoreboardManager {
         }
 
         if ($title !== $state["title"]) {
-            $this->sendObjective($player, $board, $title);
+            // refreshObjective() already sends every line, so only use the
+            // incremental update path when the title did not change.
+            $this->refreshObjective($player, $board, $title, $lines);
+        } else {
+            $this->sendLines($player, $state["lines"], $lines);
         }
-
-        $this->sendLines($player, $state["lines"], $lines);
 
         $this->states[$key] = [
             "board" => $board->getId(),
@@ -129,7 +134,7 @@ final class ScoreboardManager {
             return;
         }
 
-        $this->sendObjective($player, $board, $title);
+        $this->sendObjective($player, $board, $title, true);
         $this->sendLines($player, null, $lines);
 
         $this->states[strtolower($player->getName())] = [
@@ -187,7 +192,7 @@ final class ScoreboardManager {
             }
 
             $line = Text::colorize(Text::oneLine($line));
-            $line = Text::truncate($line, max(8, $board->getMaxLineLength() - 4));
+            $line = Text::truncate($line, $board->getMaxLineLength());
             $index = count($result);
             $result[] = $line . "§r§" . dechex($index % 16);
         }
@@ -195,7 +200,13 @@ final class ScoreboardManager {
         return $result;
     }
 
-    private function sendObjective(Player $player, Scoreboard $board, string $title): void {
+    private function sendObjective(Player $player, Scoreboard $board, string $title, bool $reset = false): void {
+        if ($reset) {
+            $removePacket = new RemoveObjectivePacket();
+            $removePacket->objectiveName = self::OBJECTIVE;
+            $player->getNetworkSession()->sendDataPacket($removePacket);
+        }
+
         $packet = new SetDisplayObjectivePacket();
         $packet->displaySlot = $board->getDisplaySlot();
         $packet->objectiveName = self::OBJECTIVE;
@@ -207,59 +218,81 @@ final class ScoreboardManager {
     }
 
     /**
+     * Bedrock does not update the display name of an existing objective, so
+     * changing the title requires removing the objective and rebuilding it.
+     *
+     * @param string[] $lines
+     */
+    private function refreshObjective(Player $player, Scoreboard $board, string $title, array $lines): void {
+        $this->sendObjective($player, $board, $title, true);
+        $this->sendLines($player, null, $lines);
+    }
+
+    /**
      * @param array<int, string>|null $oldLines
      * @param string[] $lines
      */
     private function sendLines(Player $player, ?array $oldLines, array $lines): void {
-        $count = count($lines);
-        $changed = [];
+        $session = $player->getNetworkSession();
 
-        if ($oldLines === null || count($oldLines) !== $count) {
-            $changed = $lines;
-        } else {
-            foreach ($lines as $index => $line) {
-                if (($oldLines[$index] ?? null) !== $line) {
-                    $changed[$index] = $line;
+        if ($oldLines === null) {
+            if ($lines !== []) {
+                $packet = new SetScorePacket();
+                $packet->type = SetScorePacket::TYPE_CHANGE;
+                foreach ($lines as $index => $line) {
+                    $packet->entries[] = $this->makeEntry($index, $line, $index + 1);
                 }
+                $session->sendDataPacket($packet);
+            }
+            return;
+        }
+
+        $changed = [];
+        foreach ($lines as $index => $line) {
+            if (($oldLines[$index] ?? null) !== $line) {
+                $changed[$index] = $line;
             }
         }
 
-        $session = $player->getNetworkSession();
-
-        if ($changed !== []) {
-            $entries = [];
-            foreach ($changed as $index => $line) {
-                $entries[] = $this->makeEntry($index, $line, $index + 1);
+        $removed = [];
+        foreach ($oldLines as $index => $line) {
+            if (!array_key_exists($index, $lines)) {
+                $removed[] = $index;
             }
+        }
 
+        if ($changed === [] && $removed === []) {
+            return;
+        }
+
+        // Bedrock ignores customName changes for an existing score entry
+        // (MCPE-143063). The old entry must be removed before the updated one
+        // can be added again.
+        $removeEntries = [];
+        foreach ($changed as $index => $line) {
+            if (array_key_exists($index, $oldLines)) {
+                $removeEntries[] = $this->makeEntry($index, $oldLines[$index], $index + 1);
+            }
+        }
+        foreach ($removed as $index) {
+            $removeEntries[] = $this->makeEntry($index, $oldLines[$index], $index + 1);
+        }
+
+        if ($removeEntries !== []) {
             $packet = new SetScorePacket();
-            $packet->type = SetScorePacket::TYPE_CHANGE;
-            $packet->entries = $entries;
+            $packet->type = SetScorePacket::TYPE_REMOVE;
+            $packet->entries = $removeEntries;
             $session->sendDataPacket($packet);
         }
 
-        if ($oldLines !== null) {
-            $removed = [];
-            foreach ($oldLines as $index => $line) {
-                if (!array_key_exists($index, $lines)) {
-                    $removed[] = $index;
-                }
-            }
-
-            if ($removed !== []) {
-                $entries = [];
-                foreach ($removed as $index) {
-                    $entries[] = $this->makeEntry($index, "", $index + 1);
-                }
-
-                $packet = new SetScorePacket();
-                $packet->type = SetScorePacket::TYPE_REMOVE;
-                $packet->entries = $entries;
-                $session->sendDataPacket($packet);
-            }
-        }
-
         if ($changed !== []) {
+            $packet = new SetScorePacket();
+            $packet->type = SetScorePacket::TYPE_CHANGE;
+            foreach ($changed as $index => $line) {
+                $packet->entries[] = $this->makeEntry($index, $line, $index + 1);
+            }
+            $session->sendDataPacket($packet);
+
             $this->plugin->debug(
                 "Sent " . count($changed) . " changed line(s) to " . $player->getName()
             );
@@ -289,8 +322,9 @@ final class ScoreboardManager {
         }
 
         $board = $this->plugin->getRegistry()->getBoard($state["board"]);
-        $event = new ScoreboardHideEvent($player, $board);
-        $event->call();
+        if ($board !== null) {
+            (new ScoreboardHideEvent($player, $board))->call();
+        }
 
         if ($sendPacket && $player->isOnline() && $player->isConnected()) {
             $packet = new RemoveObjectivePacket();
