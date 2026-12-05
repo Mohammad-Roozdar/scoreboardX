@@ -120,7 +120,7 @@ final class Scoreboard {
         $maxLines = (int) ($defaults["max-lines"] ?? 15);
         $maxLines = max(1, min(15, $maxLines));
 
-        $maxLineLength = (int) ($defaults["max-line-length"] ?? 60);
+        $maxLineLength = (int) ($defaults["max-line-length"] ?? 32);
         $maxLineLength = max(8, min(128, $maxLineLength));
 
         $updateInterval = (int) ($data["update-interval"] ?? $defaults["update-interval"] ?? 20);
