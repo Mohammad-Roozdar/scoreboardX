@@ -37,7 +37,11 @@ final class UpdateCheckTask extends AsyncTask {
                 return;
             }
 
-            $this->setResult($data["tag_name"]);
+            $this->setResult([
+                "tag" => $data["tag_name"],
+                "name" => is_string($data["name"] ?? null) ? $data["name"] : "",
+                "url" => is_string($data["html_url"] ?? null) ? $data["html_url"] : ""
+            ]);
         } catch (\Throwable $e) {
             $this->setResult(null);
         }
