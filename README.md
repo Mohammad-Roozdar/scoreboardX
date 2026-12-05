@@ -21,6 +21,7 @@ ScoreboardX v2 is a complete rewrite of the original plugin. It adds multiple sc
 - 🧩 **PlaceholderAPI support** (`%placeholder%`) as a soft dependency
 - 🎬 **Per-board animated titles** with independent animation speed
 - ⚡ **Incremental packet updates** — only changed lines are resent
+- **No red score numbers** - bundled resource pack hides the right-side score column
 - 🚫 **No flicker** — the objective is no longer removed on every update
 - 🧱 **Duplicate-line safe** — identical lines no longer collapse
 - 🌈 **60+ built-in placeholders**, progress bars and formatted server stats
@@ -31,7 +32,7 @@ ScoreboardX v2 is a complete rewrite of the original plugin. It adds multiple sc
 - 🧠 **Crash-safe** — invalid lines, empty boards and missing worlds are handled
 - 🎨 **Configurable colours, messages and date/time formats**
 - 🔌 **Developer API** with three events
-- (It still has bugs.)
+
 ---
 
 ## 📦 Installation
@@ -103,10 +104,13 @@ Board permissions are just normal permission nodes. Add your own in the `permiss
 The full, commented example is in [`resources/config.yml`](resources/config.yml). A minimal configuration looks like this:
 
 ```yaml
-config-version: 2
+config-version: 3
 enabled-by-default: true
 tick-resolution: 5
 update-interval: 20
+max-lines: 15
+max-line-length: 32
+hide-score-numbers: true
 debug: false
 default-scoreboard: "default"
 
@@ -156,6 +160,18 @@ A board can use these conditions:
 | `update-interval` | Per-board refresh interval in ticks |
 
 Manually selected boards bypass world/gamemode/player-count conditions, but the permission is still required.
+
+### Hiding the red score numbers
+
+Bedrock always draws the score value on the right side of a sidebar entry; there is no server packet that can hide it. ScoreboardX therefore ships a tiny resource pack that hides the score label.
+
+- `hide-score-numbers: true` (default) enables it.
+- The pack is generated on startup in `plugins/ScoreboardX/resource_packs/ScoreboardX-NoScoreNumbers.mcpack` (or `plugin_data/ScoreboardX/...`).
+- Players must accept the resource pack when joining. Players who are already online when you enable it must reconnect.
+- The pack only changes the sidebar score label; it does not change textures or gameplay.
+- Set `hide-score-numbers: false` and run `/scoreboard reload` to show the numbers again.
+
+The exact config path is printed on startup and by `/scoreboard version`. If you edit a config and nothing changes, make sure it is the path shown there; PMMP may use `plugins/ScoreboardX/` or `plugin_data/ScoreboardX/` depending on `plugins.legacy-data-dir`.
 
 ---
 
@@ -324,6 +340,9 @@ Check a player's current state with:
 | PlaceholderAPI placeholders stay raw | Make sure PlaceholderAPI is installed and enabled; run `/scoreboard reload` |
 | Colours do not work | Use `§` or `&` codes inside quoted YAML strings |
 | A board is empty | Check `hidden-if-empty` and whether the `lines` list is empty |
+| Config edits seem to do nothing | Check the config path in the console or `/scoreboard version`; PMMP may use `plugin_data/ScoreboardX/` instead of `plugins/ScoreboardX/` |
+| Red score numbers are still visible | The player did not accept the resource pack, or was already online before it was enabled; reconnect and accept the pack, and check `hide-score-numbers: true` |
+| Lines end with `...` | Lower `max-line-length` (default 32) or shorten the line |
 | Config edits break the server | Run `/scoreboard reload` and read the console error; restore the previous config |
 
 ---
@@ -336,7 +355,7 @@ ScoreboardX can check GitHub for a newer release asynchronously. It never blocks
 check-updates: false
 ```
 
-Administrators receive a chat notification after joining when an update is available.
+Administrators receive a chat notification after joining when an update is available. `/scoreboard version` shows the latest version found on GitHub (or `not checked yet`). Tags such as `v2`, `ScoreboardX_V2` and release names such as `Scoreboard V2.0.0` are normalised to `2.0.0`, so non-standard release tags work too.
 
 ---
 
