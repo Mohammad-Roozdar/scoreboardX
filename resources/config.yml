@@ -5,7 +5,7 @@
 # Use & or § colour codes, hex colours are not supported by Bedrock
 # scoreboards on every client version, so stick to §/& codes.
 
-config-version: 2
+config-version: 3
 
 # ------------------------------------------------------------
 # General
@@ -25,7 +25,7 @@ update-interval: 20
 max-lines: 15
 
 # Visible characters per line. Kept short to stay compatible with all clients.
-max-line-length: 60
+max-line-length: 32
 
 # Print extra information to the console. Can also be toggled in-game.
 debug: false
