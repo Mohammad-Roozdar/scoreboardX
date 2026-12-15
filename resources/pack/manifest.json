@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "ScoreboardX No Score Numbers",
+    "description": "Hides the scoreboard score-number column.",
+    "uuid": "e6b7f4d2-6c1a-4a9f-8b3e-5d2c1a0f9e8d",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "4c741c45-5e95-4a0f-9f4f-2c311c6448fd",
+      "version": [1, 0, 0]
+    }
+  ]
+}

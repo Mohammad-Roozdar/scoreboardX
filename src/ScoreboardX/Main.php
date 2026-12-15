@@ -160,7 +160,7 @@ class Main extends PluginBase {
         }
 
         $board = $this->registry->resolveFor($player, $this->settings->getSelectedBoard($player));
-        if ($board === null || ($board->isHiddenIfEmpty() && $board->getLines() === [])) {
+        if ($board === null) {
             if ($this->manager->isShown($player)) {
                 $this->manager->hide($player);
             }
@@ -185,7 +185,7 @@ class Main extends PluginBase {
             }
 
             $board = $this->registry->resolveFor($player, $this->settings->getSelectedBoard($player));
-            if ($board === null || ($board->isHiddenIfEmpty() && $board->getLines() === [])) {
+            if ($board === null) {
                 $this->manager->hide($player);
                 return;
             }
